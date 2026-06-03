@@ -1,0 +1,6 @@
+@WorkflowValidationAPI_HostAddress = http://localhost:5209
+
+GET {{WorkflowValidationAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,61 @@
+﻿@page "/"
+@using WorkflowDashboard.Models
+@inject HttpClient Http
+
+<h3>Workflow Validation Dashboard</h3>
+
+<p>
+    Dashboardet viser de seneste valideringsresultater for Airflow workflows.
+</p>
+
+@if (results == null)
+{
+    <p>Loading...</p>
+}
+else if (!results.Any())
+{
+    <p>Der er endnu ingen valideringsresultater.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Workflow</th>
+                <th>Status</th>
+                <th>Message</th>
+                <th>Validated At</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var result in results.OrderByDescending(r => r.ValidatedAt))
+            {
+                <tr>
+                    <td>@result.WorkflowName</td>
+                    <td>
+                        @if (result.Status == "Valid")
+                        {
+                            <span class="badge bg-success">Valid</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Invalid</span>
+                        }
+                    </td>
+                    <td>@result.Message</td>
+                    <td>@result.ValidatedAt.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<ValidationResult>? results;
+
+    protected override async Task OnInitializedAsync()
+    {
+        results = await Http.GetFromJsonAsync<List<ValidationResult>>(
+            "http://localhost:5209/api/validation");
+    }
+}
